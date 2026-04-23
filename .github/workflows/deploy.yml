@@ -6,6 +6,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: eks_variables
     steps:
     - name: Checkout Code
       uses: actions/checkout@v4
