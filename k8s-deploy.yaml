@@ -6,15 +6,15 @@ spec:
   replicas: 2
   selector:
     matchLabels:
-      app: nginx-web
+      app: nginx-app
   template:
     metadata:
       labels:
-        app: nginx-web
+        app: nginx-app
     spec:
       containers:
-      - name: nginx
-        image: nginx:latest
+      - name: nginx-container
+        image: narendra087/my-nginx:latest # Replace with your username if different
         ports:
         - containerPort: 80
 ---
@@ -24,7 +24,7 @@ metadata:
   name: nginx-service
 spec:
   selector:
-    app: nginx-web
+    app: nginx-app
   ports:
     - protocol: TCP
       port: 80
