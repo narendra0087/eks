@@ -34,5 +34,5 @@ jobs:
 
     - name: Deploy to EKS
       run: |
-        kubectl apply -f k8s/deployment.yaml
+        kubectl apply -f k8s-deploy.yaml
         kubectl rollout restart deployment/nginx-deployment
