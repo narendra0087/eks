@@ -1,55 +1,46 @@
-# AWS EKS Nginx CI/CD Pipeline
+# 🚀 AWS EKS Nginx CI/CD Pipeline
 
-This project automates the deployment of an Nginx web server to an AWS EKS cluster using GitHub Actions and Docker Hub.
-
-## 🚀 Architecture
-- **Infrastructure**: AWS EKS (Elastic Kubernetes Service)
-- **CI/CD**: GitHub Actions
-- **Registry**: Docker Hub
-- **Web Server**: Nginx
-
-## 🛠️ Prerequisites
-1. **AWS CLI** configured with `AdministratorAccess`.
-2. **eksctl** and **kubectl** installed on your local machine.
-3. **Docker Hub** account and Personal Access Token (PAT).
+This project demonstrates a full DevOps lifecycle: Building a custom Nginx image, pushing it to Docker Hub, and deploying it to an AWS EKS Cluster using GitHub Actions.
 
 ## 📂 Project Structure
-- `.github/workflows/deploy.yml`: CI/CD pipeline definition.
-- `k8s/`: Kubernetes Deployment and Service manifests.
-- `Dockerfile`: Container image configuration.
+- `.github/workflows/deploy.yml`: The CI/CD Automation.
+- `k8s-deploy.yaml`: Combined Kubernetes Deployment and LoadBalancer Service.
 - `index.html`: Custom website content.
+- `Dockerfile`: Instructions for the Docker image.
 
-## ⚙️ Setup Steps
+## 🛠️ Setup & Deployment
+1. **Infrastructure**: Provision the cluster once manually:
+   ```powershell
+   eksctl create cluster --name my-eks-cluster --region us-east-1 --nodes 2 --node-type t3.medium
+   ```
+2. **GitHub Secrets**: Add these to **Settings > Secrets and variables > Actions > Secrets** (Repository Secrets):
+   - `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`
+   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+3. **Trigger**: Push code to the `main` branch to trigger the pipeline.
 
-### 1. Provision Cluster
-Run the following command to create the EKS cluster (takes ~15-20 mins):
-```powershell
-eksctl create cluster --name my-eks-cluster --region us-east-1 --nodes 2 --node-type t3.medium
-```
+## 🛠️ Troubleshooting & Lessons Learned
 
-### 2. Configure GitHub Secrets
-Add the following secrets to your GitHub repository (**Settings > Secrets > Actions**):
-- `DOCKERHUB_USERNAME`
-- `DOCKERHUB_TOKEN`
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
+### 1. "Username and password required" in Actions
+- **Issue**: GitHub Action couldn't find Docker Hub credentials.
+- **Fix**: Ensure secrets are added as **Repository Secrets**, not **Environment Secrets**. Environment secrets are isolated and require specific configuration in the YAML.
 
-### 3. Deploy
-Push any change to the `main` branch to trigger the pipeline:
-```powershell
-git add .
-git commit -m "Trigger deployment"
-git push origin main
-```
+### 2. "Unable to connect to the server (localhost:8080)"
+- **Issue**: Local `kubectl` lost connection to AWS or timed out.
+- **Fix**: Re-sync your local connection using the AWS CLI:
+   ```powershell
+   aws eks update-kubeconfig --name my-eks-cluster --region us-east-1
+   ```
 
-### 4. Access Application
-Retrieve the LoadBalancer URL:
-```powershell
-kubectl get svc nginx-service
-```
+### 3. "Page isn't working / No Data"
+- **Issue**: The Service "Selector" did not match the Deployment "Labels."
+- **Fix**: Ensured the `app: name` in the Service matches the `app: name` in the Deployment template. Use `kubectl get endpoints` to verify if they are linked.
+
+### 4. PowerShell JSON Formatting
+- **Issue**: `kubectl patch` failed due to quotes in PowerShell.
+- **Fix**: Used the simpler `kubectl set selector` command or escaped quotes with backticks.
 
 ## 🧹 Cleanup
-To avoid AWS charges, delete the cluster when finished:
+Always delete resources after practice to avoid AWS costs:
 ```powershell
 eksctl delete cluster --name my-eks-cluster
 ```
